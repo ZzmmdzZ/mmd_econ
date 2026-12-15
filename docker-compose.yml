@@ -1,0 +1,19 @@
+services:
+  skyroom-recorder:
+    build: .
+    container_name: skyroom-recorder
+    restart: unless-stopped
+    shm_size: "2gb"
+    ports:
+      - "8000:8000"
+    environment:
+      - TZ=Asia/Tehran
+      # برای گذاشتن رمز روی پنل وب، مقدار زیر را پر کنید (خالی = بدون رمز)
+      - PANEL_PASSWORD=
+      # مدت زمان هر پارت به ثانیه (پیش‌فرض 3600 = ۱ ساعت)
+      - DEFAULT_SEGMENT_SECONDS=3600
+      - VIDEO_WIDTH=1280
+      - VIDEO_HEIGHT=720
+      - VIDEO_FPS=15
+    volumes:
+      - ./recordings:/app/recordings
