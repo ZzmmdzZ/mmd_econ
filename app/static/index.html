@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>پنل ضبط خودکار اسکایروم</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273449;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --success: #22c55e;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Tahoma, "Vazirmatn", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+    header .sub {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .full { grid-column: 1 / -1; }
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+    input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.15s;
+      text-decoration: none;
+      color: #fff;
+    }
+    .btn-primary { background: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-danger { background: var(--danger); }
+    .btn-danger:hover { background: var(--danger-hover); }
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: #334155; }
+    .btn-sm { padding: 6px 12px; font-size: 0.82rem; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .session-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .session-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: bold;
+    }
+    .badge-recording { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+    .badge-starting { background: rgba(245, 158, 11, 0.18); color: #fcd34d; }
+    .badge-stopped { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+    .badge-error { background: rgba(239, 68, 68, 0.25); color: #f87171; }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    .meta {
+      color: var(--muted);
+      font-size: 0.82rem;
+      margin-top: 4px;
+      word-break: break-all;
+    }
+    .preview-box {
+      margin: 12px 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      max-width: 440px;
+      background: #000;
+    }
+    .preview-box img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .files-list {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .file-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      padding: 10px 12px;
+      border-radius: 8px;
+      flex-wrap: wrap;
+    }
+    .file-name { font-size: 0.88rem; }
+    .file-size { color: var(--muted); font-size: 0.8rem; margin-right: 8px; }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>پنل ضبط خودکار اسکایروم</h1>
+        <div class="sub">ورود مهمان، ضبط پارت‌های ۱ ساعته و خروج با یک کلیک</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="loadSessions()">بروزرسانی</button>
+    </header>
+
+    <div class="card">
+      <h2>شروع ضبط کلاس جدید</h2>
+      <form id="startForm" onsubmit="startRecording(event)">
+        <div class="grid">
+          <div class="full">
+            <label for="url">لینک کلاس اسکایروم *</label>
+            <input id="url" type="url" required dir="ltr" placeholder="https://www.skyroom.online/ch/..." />
+          </div>
+          <div>
+            <label for="title">عنوان کلاس (اختیاری)</label>
+            <input id="title" type="text" placeholder="مثلاً: ریاضی - جلسه چهارم" />
+          </div>
+          <div>
+            <label for="guest_name">نام ورود مهمان</label>
+            <input id="guest_name" type="text" value="مهمان" />
+          </div>
+          <div>
+            <label for="segment_minutes">مدت هر پارت (دقیقه)</label>
+            <input id="segment_minutes" type="number" min="1" max="240" value="60" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button id="startBtn" type="submit" class="btn btn-primary" style="width:100%;">
+              ورود به کلاس و شروع ضبط
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div id="sessionsContainer"></div>
+  </div>
+
+  <script>
+    function formatElapsed(startedIso, stoppedIso) {
+      if (!startedIso) return "";
+      const start = new Date(startedIso).getTime();
+      const end = stoppedIso ? new Date(stoppedIso).getTime() : Date.now();
+      const sec = Math.max(0, Math.floor((end - start) / 1000));
+      const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function statusBadge(s) {
+      if (s.status === "recording") {
+        return `<span class="badge badge-recording"><span class="dot"></span>در حال ضبط (${formatElapsed(s.started_at)})</span>`;
+      }
+      if (s.status === "starting" || s.status === "stopping") {
+        return `<span class="badge badge-starting">${s.status_message || s.status}</span>`;
+      }
+      if (s.status === "error") {
+        return `<span class="badge badge-error">خطا</span>`;
+      }
+      return `<span class="badge badge-stopped">پایان یافته (${formatElapsed(s.started_at, s.stopped_at)})</span>`;
+    }
+
+    async function startRecording(e) {
+      e.preventDefault();
+      const btn = document.getElementById("startBtn");
+      btn.disabled = true;
+      btn.textContent = "در حال ارسال درخواست...";
+      try {
+        const payload = {
+          url: document.getElementById("url").value.trim(),
+          title: document.getElementById("title").value.trim(),
+          guest_name: document.getElementById("guest_name").value.trim() || "مهمان",
+          segment_minutes: parseInt(document.getElementById("segment_minutes").value || "60", 10),
+        };
+        const res = await fetch("/api/sessions/start", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          alert("خطا در شروع ضبط: " + (err.detail || res.statusText));
+        } else {
+          document.getElementById("url").value = "";
+          document.getElementById("title").value = "";
+          await loadSessions();
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "ورود به کلاس و شروع ضبط";
+      }
+    }
+
+    async function stopSession(id) {
+      if (!confirm("ضبط متوقف شود و از اتاق اسکایروم خارج شود؟")) return;
+      const res = await fetch(`/api/sessions/${id}/stop`, { method: "POST" });
+      if (!res.ok) alert("خطا در توقف جلسه");
+      await loadSessions();
+    }
+
+    async function deleteSession(id) {
+      if (!confirm("این جلسه و همه فایل‌های ضبط‌شده‌اش از سرور حذف شود؟")) return;
+      const res = await fetch(`/api/sessions/${id}`, { method: "DELETE" });
+      if (!res.ok) alert("خطا در حذف جلسه");
+      await loadSessions();
+    }
+
+    async function loadSessions() {
+      const res = await fetch("/api/sessions");
+      if (!res.ok) return;
+      const data = await res.json();
+      const container = document.getElementById("sessionsContainer");
+      if (!data.sessions || data.sessions.length === 0) {
+        container.innerHTML = `<div class="empty">هنوز هیچ کلاسی ضبط نشده است. لینک اسکایروم را بالا وارد کنید.</div>`;
+        return;
+      }
+
+      const ts = Date.now();
+      container.innerHTML = data.sessions.map(s => {
+        const isActive = s.status === "recording" || s.status === "starting";
+        const filesHtml = (s.files && s.files.length > 0)
+          ? `<div class="files-list">${s.files.map(f => `
+              <div class="file-row">
+                <div>
+                  <span class="file-name">پارت ${f.part_number} — ${f.filename}</span>
+                  <span class="file-size">(${f.size_mb} مگابایت)</span>
+                </div>
+                <div>
+                  ${f.in_progress
+                    ? `<span class="badge badge-recording">در حال ضبط...</span>`
+                    : `<a class="btn btn-primary btn-sm" href="${f.download_url}" download>دانلود فایل</a>`
+                  }
+                </div>
+              </div>
+            `).join("")}</div>`
+          : `<div class="meta" style="margin-top:10px;">هنوز فایلی ساخته نشده است.</div>`;
+
+        const previewHtml = (isActive && s.has_preview)
+          ? `<div class="preview-box"><img src="/api/sessions/${s.id}/preview?t=${ts}" alt="پیش‌نمایش زنده اتاق" /></div>`
+          : "";
+
+        const errorHtml = s.error ? `<div class="meta" style="color:#f87171;">خطا: ${s.error}</div>` : "";
+
+        return `
+          <div class="session-card">
+            <div class="session-head">
+              <div>
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                  <strong>${s.title}</strong>
+                  ${statusBadge(s)}
+                </div>
+                <div class="meta" dir="ltr" style="text-align:right;">${s.url}</div>
+                <div class="meta">نام مهمان: ${s.guest_name} | هر پارت: ${s.segment_minutes} دقیقه | وضعیت: ${s.status_message || "-"}</div>
+                ${errorHtml}
+              </div>
+              <div class="actions">
+                ${isActive
+                  ? `<button class="btn btn-danger btn-sm" onclick="stopSession('${s.id}')">توقف ضبط و خروج از اتاق</button>`
+                  : `<button class="btn btn-ghost btn-sm" onclick="deleteSession('${s.id}')">حذف از سرور</button>`
+                }
+              </div>
+            </div>
+            ${previewHtml}
+            ${filesHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    loadSessions();
+    setInterval(loadSessions, 8000);
+  </script>
+</body>
+</html>
